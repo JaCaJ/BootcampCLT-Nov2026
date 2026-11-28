@@ -1,0 +1,41 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    ports:
+      - "${API_PORT:-5162}:9090"
+    volumes:
+      - .:/src
+      - api_obj:/src/obj
+      - api_bin:/src/bin
+      - nuget_packages:/root/.nuget/packages
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-productos};Username=${POSTGRES_USER:-productos};Password=${POSTGRES_PASSWORD:-productos_dev}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-productos}
+      POSTGRES_USER: ${POSTGRES_USER:-productos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-productos_dev}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  api_obj:
+  api_bin:
+  nuget_packages:
+  postgres_data:
