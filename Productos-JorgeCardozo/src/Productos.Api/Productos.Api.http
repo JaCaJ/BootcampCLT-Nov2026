@@ -1,0 +1,10 @@
+@DireccionServidor = http://localhost:5162
+
+POST {{DireccionServidor}}/v1/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Cuaderno",
+  "precio": 12,
+  "stock": 5
+}

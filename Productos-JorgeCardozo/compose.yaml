@@ -3,9 +3,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      target: dev
+      target: desarrollo
     ports:
-      - "${API_PORT:-5162}:9090"
+      - "${PUERTO_API:-5162}:9090"
     volumes:
       - .:/src
       - api_obj:/src/obj
@@ -13,7 +13,7 @@ services:
       - nuget_packages:/root/.nuget/packages
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-productos};Username=${POSTGRES_USER:-productos};Password=${POSTGRES_PASSWORD:-productos_dev}"
+      ConnectionStrings__Productos: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-productos};Username=${POSTGRES_USER:-productos};Password=${POSTGRES_PASSWORD:-productos_dev}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -25,7 +25,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-productos}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-productos_dev}
     ports:
-      - "${POSTGRES_PORT:-5433}:5432"
+      - "${PUERTO_POSTGRES:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
