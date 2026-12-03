@@ -5,7 +5,7 @@ ENV ASPNETCORE_HTTP_PORTS=9090 \
     DOTNET_USE_POLLING_FILE_WATCHER=1
 EXPOSE 9090
 
-CMD ["dotnet", "watch", "--project", "src/Productos.Api/Productos.Api.csproj", "run", "--no-launch-profile"]
+CMD ["dotnet", "watch", "--no-hot-reload", "--project", "src/Productos.Api/Productos.Api.csproj", "run", "--no-launch-profile"]
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS compilacion
 WORKDIR /src

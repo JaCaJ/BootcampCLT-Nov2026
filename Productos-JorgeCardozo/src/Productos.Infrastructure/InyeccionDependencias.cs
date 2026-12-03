@@ -15,7 +15,11 @@ public static class InyeccionDependencias
         if (string.IsNullOrWhiteSpace(cadenaConexion))
             throw new InvalidOperationException("Falta ConnectionStrings:Productos.");
 
-        servicios.AddDbContext<ContextoProductos>(opciones => opciones.UseNpgsql(cadenaConexion));
+        servicios.AddDbContext<ContextoProductos>(opciones => opciones.UseNpgsql(
+            cadenaConexion, postgres => postgres.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(2),
+                errorCodesToAdd: null)));
         servicios.AddScoped<IRepositorioProductos, RepositorioProductos>();
         servicios.AddScoped<IUnidadDeTrabajo>(proveedor => proveedor.GetRequiredService<ContextoProductos>());
         return servicios;

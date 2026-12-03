@@ -16,6 +16,30 @@ public sealed class Producto
 
     public static Producto Crear(string? nombre, long? precio, int? stock, int? stockMinimo, DateTime creadoEn)
     {
+        var (nombreNormalizado, importe, unidades, minimo) = ValidarDatos(nombre, precio, stock, stockMinimo);
+
+        return new Producto
+        {
+            Nombre = nombreNormalizado,
+            Precio = importe,
+            Stock = unidades,
+            StockMinimo = minimo,
+            CreadoEn = creadoEn
+        };
+    }
+
+    public void Actualizar(string? nombre, long? precio, int? stock, int? stockMinimo)
+    {
+        var (nombreNormalizado, importe, unidades, minimo) = ValidarDatos(nombre, precio, stock, stockMinimo);
+        Nombre = nombreNormalizado;
+        Precio = importe;
+        Stock = unidades;
+        StockMinimo = minimo;
+    }
+
+    private static (string Nombre, long Precio, int Stock, int StockMinimo) ValidarDatos(
+        string? nombre, long? precio, int? stock, int? stockMinimo)
+    {
         if (string.IsNullOrWhiteSpace(nombre))
             throw new ExcepcionDominio("El nombre es obligatorio.");
 
@@ -39,13 +63,6 @@ public sealed class Producto
         if (minimo < 0)
             throw new ExcepcionDominio("El stock mínimo no puede ser negativo.");
 
-        return new Producto
-        {
-            Nombre = nombreNormalizado,
-            Precio = importe,
-            Stock = unidades,
-            StockMinimo = minimo,
-            CreadoEn = creadoEn
-        };
+        return (nombreNormalizado, importe, unidades, minimo);
     }
 }

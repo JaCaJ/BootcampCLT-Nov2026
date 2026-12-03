@@ -17,3 +17,15 @@ Content-Type: application/json
   "stock": 5,
   "stockMinimo": 50
 }
+
+###
+
+PUT {{DireccionServidor}}/v1/api/products/1
+Content-Type: application/json
+
+{
+  "nombre": "Cuaderno actualizado",
+  "precio": 15,
+  "stock": 8,
+  "stockMinimo": 10
+}

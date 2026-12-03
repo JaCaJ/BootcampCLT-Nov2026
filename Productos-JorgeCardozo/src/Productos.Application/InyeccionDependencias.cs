@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Productos.Application.Abstracciones.Mensajeria;
 using Productos.Application.Productos.Comandos;
@@ -10,7 +11,10 @@ public static class InyeccionDependencias
     public static IServiceCollection AgregarAplicacion(this IServiceCollection servicios)
     {
         servicios.AddScoped<IEmisor, Emisor>();
+        servicios.AddScoped<IValidator<CrearProductoComando>, CrearProductoComandoValidador>();
+        servicios.AddScoped<IValidator<ActualizarProductoComando>, ActualizarProductoComandoValidador>();
         servicios.AddScoped<IManejadorComando<CrearProductoComando, ProductoRespuesta>, ManejadorCrearProducto>();
+        servicios.AddScoped<IManejadorComando<ActualizarProductoComando, ProductoRespuesta>, ManejadorActualizarProducto>();
         servicios.AddScoped<IManejadorConsulta<BuscarProductosConsulta, IReadOnlyList<ProductoListadoRespuesta>>, ManejadorBuscarProductos>();
         servicios.AddSingleton(TimeProvider.System);
         return servicios;

@@ -24,4 +24,19 @@ internal sealed class RepositorioProductos(ContextoProductos contexto) : IReposi
 
         return await consulta.OrderBy(producto => producto.Id).ToListAsync(cancelacion);
     }
+
+    public Task<Producto?> ObtenerPorIdAsync(int id, CancellationToken cancelacion = default)
+        => contexto.Productos.SingleOrDefaultAsync(producto => producto.Id == id, cancelacion);
+
+    public Task<bool> ExisteNombreAsync(
+        string nombre, int? idExcluido = null, CancellationToken cancelacion = default)
+    {
+        var patron = nombre.Trim()
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
+        return contexto.Productos.AnyAsync(producto =>
+            (!idExcluido.HasValue || producto.Id != idExcluido.Value)
+            && EF.Functions.ILike(producto.Nombre, patron, "\\"), cancelacion);
+    }
 }

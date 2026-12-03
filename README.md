@@ -10,12 +10,13 @@ docker compose up --build -d
 ```
 
 El servicio `api` ejecuta `dotnet watch` con el código montado desde esta carpeta.
-Los cambios en archivos `.cs` se aplican al guardar, sin reconstruir la imagen.
+Al guardar archivos `.cs`, reinicia la API sin reconstruir la imagen.
 Para ver la salida de compilación: `docker compose logs -f api`.
 Si cambia el Dockerfile, volver a ejecutar `docker compose up --build -d`.
 
 - POST de productos: <http://localhost:5162/v1/api/productos>
 - GET de productos: <http://localhost:5162/v1/api/productos> (admite `?search=texto`)
+- PUT de producto: `http://localhost:5162/v1/api/products/{id}`
 - Scalar: <http://localhost:5162/scalar>
 - PostgreSQL: `localhost:5433`, base y usuario `productos`, contraseña de desarrollo `productos_dev`.
 
@@ -54,6 +55,14 @@ comando CQRS y EF Core.
 El GET usa una consulta CQRS: sin `search` devuelve todos los productos y con
 `search` busca coincidencias parciales en el nombre sin distinguir mayúsculas.
 Siempre responde `200` con una lista ordenada por `id`, vacía si no hay coincidencias.
+El POST valida nombre, precio, stock y stock mínimo con FluentValidation y devuelve
+`400` para datos inválidos o un nombre ya existente, sin distinguir mayúsculas.
+Las operaciones con PostgreSQL reintentan fallos transitorios y devuelven `503` si
+se agotan los reintentos.
+El PUT reemplaza `nombre`, `precio`, `stock` y `stockMinimo` y devuelve `200` con
+el producto actualizado. Devuelve `400` si falta un campo, tiene un valor inválido
+o el nombre ya pertenece a otro producto; `404` si el `id` no existe. El POST
+y el PUT no admiten nombres duplicados sin distinguir mayúsculas.
 Devuelve `creadoEn` en UTC y `actualizadoEn` como `null` al crear. PostgreSQL
 asigna `now()` a `actualizado_en` en cada `UPDATE` mediante un trigger. Si la
 tabla anterior contiene precios con decimales, el SQL se detiene para evitar

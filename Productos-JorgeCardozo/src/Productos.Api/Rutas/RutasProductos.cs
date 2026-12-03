@@ -5,6 +5,7 @@ using Productos.Application.Productos.Consultas;
 namespace Productos.Api.Rutas;
 
 public sealed record CrearProductoSolicitud(string? Nombre, long? Precio, int? Stock, int? StockMinimo);
+public sealed record ActualizarProductoSolicitud(string? Nombre, long? Precio, int? Stock, int? StockMinimo);
 
 public static class RutasProductos
 {
@@ -21,7 +22,8 @@ public static class RutasProductos
             })
             .WithName("BuscarProductos")
             .WithTags("Productos")
-            .Produces<IReadOnlyList<ProductoListadoRespuesta>>(StatusCodes.Status200OK);
+            .Produces<IReadOnlyList<ProductoListadoRespuesta>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         rutas.MapPost("/v1/api/productos", async (
                 CrearProductoSolicitud solicitud,
@@ -35,8 +37,28 @@ public static class RutasProductos
             .WithName("CrearProducto")
             .WithTags("Productos")
             .Produces<ProductoRespuesta>(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        rutas.MapPut("/v1/api/products/{id}", async (
+                int id,
+                ActualizarProductoSolicitud solicitud,
+                IEmisor emisor,
+                CancellationToken cancelacion) =>
+            {
+                var producto = await emisor.Enviar<ActualizarProductoComando, ProductoRespuesta>(
+                    new ActualizarProductoComando(
+                        id, solicitud.Nombre, solicitud.Precio, solicitud.Stock, solicitud.StockMinimo), cancelacion);
+                return TypedResults.Ok(producto);
+            })
+            .WithName("ActualizarProducto")
+            .WithTags("Productos")
+            .Produces<ProductoRespuesta>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         return rutas;
     }
+
 }
