@@ -58,6 +58,24 @@ public static class RutasProductos
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
+        rutas.MapPatch("/v1/api/products/{id}", async (
+                int id,
+                ActualizarProductoParcialSolicitud solicitud,
+                IEmisor emisor,
+                CancellationToken cancelacion) =>
+            {
+                var comando = new ActualizarProductoComando(
+                    id, solicitud.Nombre, solicitud.Precio, solicitud.Stock, solicitud.StockMinimo, EsParcial: true);
+                var producto = await emisor.Enviar<ActualizarProductoComando, ProductoRespuesta>(comando, cancelacion);
+                return TypedResults.Ok(producto);
+            })
+            .WithName("ActualizarProductoParcial")
+            .WithTags("Productos")
+            .Produces<ProductoRespuesta>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
         return rutas;
     }
 

@@ -29,3 +29,12 @@ Content-Type: application/json
   "stock": 8,
   "stockMinimo": 10
 }
+
+###
+
+PATCH {{DireccionServidor}}/v1/api/products/1
+Content-Type: application/json
+
+{
+  "stock": 0
+}

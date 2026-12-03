@@ -17,6 +17,7 @@ Si cambia el Dockerfile, volver a ejecutar `docker compose up --build -d`.
 - POST de productos: <http://localhost:5162/v1/api/productos>
 - GET de productos: <http://localhost:5162/v1/api/productos> (admite `?search=texto`)
 - PUT de producto: `http://localhost:5162/v1/api/products/{id}`
+- PATCH de producto: `http://localhost:5162/v1/api/products/{id}`. Acepta uno o más de los campos del PUT. Por ejemplo, `{"stock": 0}` modifica solo el stock. Devuelve `200` con el producto actualizado, `400` si el cuerpo está vacío, contiene campos inválidos o el nombre ya está en uso, y `404` si el producto no existe.
 - Scalar: <http://localhost:5162/scalar>
 - PostgreSQL: `localhost:5433`, base y usuario `productos`, contraseña de desarrollo `productos_dev`.
 
