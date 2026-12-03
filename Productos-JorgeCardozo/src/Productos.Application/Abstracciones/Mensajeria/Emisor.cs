@@ -9,4 +9,10 @@ internal sealed class Emisor(IServiceProvider servicios) : IEmisor
         where TComando : IComando<TRespuesta>
         => servicios.GetRequiredService<IManejadorComando<TComando, TRespuesta>>()
             .Manejar(comando, cancelacion);
+
+    public Task<TRespuesta> Consultar<TConsulta, TRespuesta>(
+        TConsulta consulta, CancellationToken cancelacion = default)
+        where TConsulta : IConsulta<TRespuesta>
+        => servicios.GetRequiredService<IManejadorConsulta<TConsulta, TRespuesta>>()
+            .Manejar(consulta, cancelacion);
 }

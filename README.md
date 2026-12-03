@@ -15,6 +15,7 @@ Para ver la salida de compilación: `docker compose logs -f api`.
 Si cambia el Dockerfile, volver a ejecutar `docker compose up --build -d`.
 
 - POST de productos: <http://localhost:5162/v1/api/productos>
+- GET de productos: <http://localhost:5162/v1/api/productos> (admite `?search=texto`)
 - Scalar: <http://localhost:5162/scalar>
 - PostgreSQL: `localhost:5433`, base y usuario `productos`, contraseña de desarrollo `productos_dev`.
 
@@ -50,6 +51,9 @@ Se pueden cambiar los puertos y credenciales con las variables `PUERTO_API`,
 nombre de servicio `postgres` y llega en `ConnectionStrings:Productos`.
 El POST guarda `nombre`, `precio` entero, `stock` y `stockMinimo` mediante un
 comando CQRS y EF Core.
+El GET usa una consulta CQRS: sin `search` devuelve todos los productos y con
+`search` busca coincidencias parciales en el nombre sin distinguir mayúsculas.
+Siempre responde `200` con una lista ordenada por `id`, vacía si no hay coincidencias.
 Devuelve `creadoEn` en UTC y `actualizadoEn` como `null` al crear. PostgreSQL
 asigna `now()` a `actualizado_en` en cada `UPDATE` mediante un trigger. Si la
 tabla anterior contiene precios con decimales, el SQL se detiene para evitar

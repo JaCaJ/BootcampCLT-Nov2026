@@ -1,5 +1,6 @@
 using Productos.Application.Abstracciones.Mensajeria;
 using Productos.Application.Productos.Comandos;
+using Productos.Application.Productos.Consultas;
 
 namespace Productos.Api.Rutas;
 
@@ -9,6 +10,19 @@ public static class RutasProductos
 {
     public static IEndpointRouteBuilder MapearRutasProductos(this IEndpointRouteBuilder rutas)
     {
+        rutas.MapGet("/v1/api/productos", async (
+                string? search,
+                IEmisor emisor,
+                CancellationToken cancelacion) =>
+            {
+                var productos = await emisor.Consultar<BuscarProductosConsulta, IReadOnlyList<ProductoListadoRespuesta>>(
+                    new BuscarProductosConsulta(search), cancelacion);
+                return TypedResults.Ok(productos);
+            })
+            .WithName("BuscarProductos")
+            .WithTags("Productos")
+            .Produces<IReadOnlyList<ProductoListadoRespuesta>>(StatusCodes.Status200OK);
+
         rutas.MapPost("/v1/api/productos", async (
                 CrearProductoSolicitud solicitud,
                 IEmisor emisor,

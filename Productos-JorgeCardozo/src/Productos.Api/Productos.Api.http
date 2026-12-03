@@ -1,5 +1,13 @@
 @DireccionServidor = http://localhost:5162
 
+GET {{DireccionServidor}}/v1/api/productos
+
+###
+
+GET {{DireccionServidor}}/v1/api/productos?search=cuaderno
+
+###
+
 POST {{DireccionServidor}}/v1/api/productos
 Content-Type: application/json
 
