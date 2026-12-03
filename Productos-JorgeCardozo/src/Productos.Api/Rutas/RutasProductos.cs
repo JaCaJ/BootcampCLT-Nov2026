@@ -3,7 +3,7 @@ using Productos.Application.Productos.Comandos;
 
 namespace Productos.Api.Rutas;
 
-public sealed record CrearProductoSolicitud(string? Nombre, long? Precio, int? Stock);
+public sealed record CrearProductoSolicitud(string? Nombre, long? Precio, int? Stock, int? StockMinimo);
 
 public static class RutasProductos
 {
@@ -15,7 +15,7 @@ public static class RutasProductos
                 CancellationToken cancelacion) =>
             {
                 var producto = await emisor.Enviar<CrearProductoComando, ProductoRespuesta>(
-                    new CrearProductoComando(solicitud.Nombre, solicitud.Precio, solicitud.Stock), cancelacion);
+                    new CrearProductoComando(solicitud.Nombre, solicitud.Precio, solicitud.Stock, solicitud.StockMinimo), cancelacion);
                 return TypedResults.Json(producto, statusCode: StatusCodes.Status201Created);
             })
             .WithName("CrearProducto")

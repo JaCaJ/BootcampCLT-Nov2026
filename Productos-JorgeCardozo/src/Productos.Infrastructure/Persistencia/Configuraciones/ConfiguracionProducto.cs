@@ -13,6 +13,7 @@ internal sealed class ConfiguracionProducto : IEntityTypeConfiguration<Producto>
             tabla.HasCheckConstraint("ck_productos_nombre", "length(btrim(nombre)) > 0");
             tabla.HasCheckConstraint("ck_productos_precio", "precio >= 0");
             tabla.HasCheckConstraint("ck_productos_stock", "stock >= 0");
+            tabla.HasCheckConstraint("ck_productos_stock_minimo", "stock_minimo >= 0");
         });
         configuracion.HasKey(producto => producto.Id).HasName("pk_productos");
 
@@ -33,6 +34,10 @@ internal sealed class ConfiguracionProducto : IEntityTypeConfiguration<Producto>
         configuracion.Property(producto => producto.Stock)
             .HasColumnName("stock")
             .HasDefaultValue(0)
+            .IsRequired();
+
+        configuracion.Property(producto => producto.StockMinimo)
+            .HasColumnName("stock_minimo")
             .IsRequired();
 
         configuracion.Property(producto => producto.CreadoEn)

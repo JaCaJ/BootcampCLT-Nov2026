@@ -3,11 +3,12 @@ using Productos.Domain.Entidades;
 
 namespace Productos.Application.Productos.Comandos;
 
-public sealed record CrearProductoComando(string? Nombre, long? Precio, int? Stock)
+public sealed record CrearProductoComando(string? Nombre, long? Precio, int? Stock, int? StockMinimo)
     : IComando<ProductoRespuesta>;
 
 public sealed record ProductoRespuesta(
-    int Id, string Nombre, long Precio, int Stock, DateTime CreadoEn, DateTime? ActualizadoEn);
+    int Id, string Nombre, long Precio, int Stock, int StockMinimo, DateTime CreadoEn, DateTime? ActualizadoEn,
+    string? Advertencia);
 
 internal sealed class ManejadorCrearProducto(
     IRepositorioProductos repositorio,
@@ -18,12 +19,21 @@ internal sealed class ManejadorCrearProducto(
         CrearProductoComando comando, CancellationToken cancelacion)
     {
         var producto = Producto.Crear(
-            comando.Nombre, comando.Precio, comando.Stock, reloj.GetUtcNow().UtcDateTime);
+            comando.Nombre, comando.Precio, comando.Stock, comando.StockMinimo,
+            reloj.GetUtcNow().UtcDateTime);
         repositorio.Agregar(producto);
         await unidadDeTrabajo.GuardarCambiosAsync(cancelacion);
 
+        var advertencia = producto.Stock switch
+        {
+            0 => "El producto está agotado.",
+            var unidades when unidades <= producto.StockMinimo =>
+                $"El producto se está agotando: quedan {unidades} unidades (mínimo del producto: {producto.StockMinimo}).",
+            _ => null
+        };
+
         return new ProductoRespuesta(
-            producto.Id, producto.Nombre, producto.Precio, producto.Stock,
-            producto.CreadoEn, producto.ActualizadoEn);
+            producto.Id, producto.Nombre, producto.Precio, producto.Stock, producto.StockMinimo,
+            producto.CreadoEn, producto.ActualizadoEn, advertencia);
     }
 }

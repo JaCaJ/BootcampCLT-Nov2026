@@ -58,6 +58,10 @@ namespace Productos.Infrastructure.Persistencia.Migraciones
                         .HasDefaultValue(0)
                         .HasColumnName("stock");
 
+                    b.Property<int>("StockMinimo")
+                        .HasColumnType("integer")
+                        .HasColumnName("stock_minimo");
+
                     b.HasKey("Id")
                         .HasName("pk_productos");
 
@@ -68,6 +72,8 @@ namespace Productos.Infrastructure.Persistencia.Migraciones
                             t.HasCheckConstraint("ck_productos_precio", "precio >= 0");
 
                             t.HasCheckConstraint("ck_productos_stock", "stock >= 0");
+
+                            t.HasCheckConstraint("ck_productos_stock_minimo", "stock_minimo >= 0");
                         });
                 });
 #pragma warning restore 612, 618

@@ -23,7 +23,7 @@ Ejemplo de inserción:
 ```bash
 curl -i -X POST http://localhost:5162/v1/api/productos \
   -H 'Content-Type: application/json' \
-  -d '{"nombre":"Cuaderno","precio":12,"stock":5}'
+  -d '{"nombre":"Cuaderno","precio":12,"stock":5,"stockMinimo":50}'
 ```
 
 El esquema se administra con migraciones de EF Core. La API las aplica al
@@ -48,10 +48,27 @@ Se pueden cambiar los puertos y credenciales con las variables `PUERTO_API`,
 `PUERTO_POSTGRES`, `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` en un archivo
 `.env` dentro de `Productos-JorgeCardozo/`. La conexión interna de la API usa el
 nombre de servicio `postgres` y llega en `ConnectionStrings:Productos`.
-El POST guarda `nombre`, `precio` entero y `stock` mediante un comando CQRS y EF Core.
+El POST guarda `nombre`, `precio` entero, `stock` y `stockMinimo` mediante un
+comando CQRS y EF Core.
 Devuelve `creadoEn` en UTC y `actualizadoEn` como `null` al crear. PostgreSQL
 asigna `now()` a `actualizado_en` en cada `UPDATE` mediante un trigger. Si la
 tabla anterior contiene precios con decimales, el SQL se detiene para evitar
 cambiarlos por redondeo.
 Las filas anteriores reciben la fecha de aplicación del SQL en `creadoEn`, porque
 no existía una fecha de creación guardada.
+
+Cada producto tiene su propio `stock_minimo` obligatorio y no negativo. El POST
+devuelve `201` con una `advertencia` si `stock` es igual o menor a ese mínimo;
+con stock `0`, indica que está agotado. La migración trasladó el valor de
+`public.config` a los productos existentes y luego retiró esa tabla. Si no hay
+una configuración anterior, las filas existentes reciben `50` como valor de
+transición. Los productos nuevos deben enviar su propio mínimo. Para cambiar
+el mínimo de un producto:
+
+```sql
+UPDATE public.productos SET stock_minimo = 30 WHERE id = 1;
+```
+
+En futuros despliegues con Helm, cada entorno usa su conexión a PostgreSQL.
+El mínimo corresponde a cada producto y viaja en la solicitud, no en una
+variable global del entorno.

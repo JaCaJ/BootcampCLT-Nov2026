@@ -10,10 +10,11 @@ public sealed class Producto
     public string Nombre { get; private set; } = string.Empty;
     public long Precio { get; private set; }
     public int Stock { get; private set; }
+    public int StockMinimo { get; private set; }
     public DateTime CreadoEn { get; private set; }
     public DateTime? ActualizadoEn { get; private set; }
 
-    public static Producto Crear(string? nombre, long? precio, int? stock, DateTime creadoEn)
+    public static Producto Crear(string? nombre, long? precio, int? stock, int? stockMinimo, DateTime creadoEn)
     {
         if (string.IsNullOrWhiteSpace(nombre))
             throw new ExcepcionDominio("El nombre es obligatorio.");
@@ -33,11 +34,17 @@ public sealed class Producto
         if (unidades < 0)
             throw new ExcepcionDominio("El stock no puede ser negativo.");
 
+        if (stockMinimo is not int minimo)
+            throw new ExcepcionDominio("El stock mínimo es obligatorio.");
+        if (minimo < 0)
+            throw new ExcepcionDominio("El stock mínimo no puede ser negativo.");
+
         return new Producto
         {
             Nombre = nombreNormalizado,
             Precio = importe,
             Stock = unidades,
+            StockMinimo = minimo,
             CreadoEn = creadoEn
         };
     }

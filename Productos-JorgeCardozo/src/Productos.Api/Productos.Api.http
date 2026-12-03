@@ -6,5 +6,6 @@ Content-Type: application/json
 {
   "nombre": "Cuaderno",
   "precio": 12,
-  "stock": 5
+  "stock": 5,
+  "stockMinimo": 50
 }
