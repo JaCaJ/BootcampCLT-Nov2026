@@ -76,6 +76,17 @@ public static class RutasProductos
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
+        rutas.MapDelete("/v1/api/products/{id}", async (int id, IEmisor emisor, CancellationToken cancelacion) =>
+            {
+                await emisor.Enviar<EliminarProductoComando, int>(new EliminarProductoComando(id), cancelacion);
+                return TypedResults.NoContent();
+            })
+            .WithName("EliminarProducto")
+            .WithTags("Productos")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
         return rutas;
     }
 

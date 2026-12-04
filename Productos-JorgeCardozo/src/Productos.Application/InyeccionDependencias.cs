@@ -15,6 +15,7 @@ public static class InyeccionDependencias
         servicios.AddScoped<IValidator<ActualizarProductoComando>, ActualizarProductoComandoValidador>();
         servicios.AddScoped<IManejadorComando<CrearProductoComando, ProductoRespuesta>, ManejadorCrearProducto>();
         servicios.AddScoped<IManejadorComando<ActualizarProductoComando, ProductoRespuesta>, ManejadorActualizarProducto>();
+        servicios.AddScoped<IManejadorComando<EliminarProductoComando, int>, ManejadorEliminarProducto>();
         servicios.AddScoped<IManejadorConsulta<BuscarProductosConsulta, IReadOnlyList<ProductoListadoRespuesta>>, ManejadorBuscarProductos>();
         servicios.AddSingleton(TimeProvider.System);
         return servicios;

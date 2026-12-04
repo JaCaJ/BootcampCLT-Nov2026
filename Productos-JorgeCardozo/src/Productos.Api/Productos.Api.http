@@ -38,3 +38,7 @@ Content-Type: application/json
 {
   "stock": 0
 }
+
+###
+
+DELETE {{DireccionServidor}}/v1/api/products/1
