@@ -8,6 +8,10 @@ GET {{DireccionServidor}}/v1/api/productos?search=cuaderno
 
 ###
 
+GET {{DireccionServidor}}/v1/api/products/1
+
+###
+
 POST {{DireccionServidor}}/v1/api/productos
 Content-Type: application/json
 

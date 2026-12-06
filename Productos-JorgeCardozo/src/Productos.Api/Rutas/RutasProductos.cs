@@ -25,6 +25,21 @@ public static class RutasProductos
             .Produces<IReadOnlyList<ProductoListadoRespuesta>>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
+        rutas.MapGet("/v1/api/products/{id:int}", async (
+                int id,
+                IEmisor emisor,
+                CancellationToken cancelacion) =>
+            {
+                var producto = await emisor.Consultar<ObtenerProductoPorIdConsulta, ProductoListadoRespuesta>(
+                    new ObtenerProductoPorIdConsulta(id), cancelacion);
+                return TypedResults.Ok(producto);
+            })
+            .WithName("ObtenerProductoPorId")
+            .WithTags("Productos")
+            .Produces<ProductoListadoRespuesta>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
         rutas.MapPost("/v1/api/productos", async (
                 CrearProductoSolicitud solicitud,
                 IEmisor emisor,

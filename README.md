@@ -16,6 +16,7 @@ Si cambia el Dockerfile, volver a ejecutar `docker compose up --build -d`.
 
 - POST de productos: <http://localhost:5162/v1/api/productos>
 - GET de productos: <http://localhost:5162/v1/api/productos> (admite `?search=texto`)
+- GET de producto por ID: `http://localhost:5162/v1/api/products/{id}`. Devuelve `200` con el producto o `404` si no existe.
 - PUT de producto: `http://localhost:5162/v1/api/products/{id}`
 - PATCH de producto: `http://localhost:5162/v1/api/products/{id}`. Acepta uno o más de los campos del PUT. Por ejemplo, `{"stock": 0}` modifica solo el stock. Devuelve `200` con el producto actualizado, `400` si el cuerpo está vacío, contiene campos inválidos o el nombre ya está en uso, y `404` si el producto no existe.
 - DELETE de producto: `http://localhost:5162/v1/api/products/{id}`. Elimina el producto y devuelve `204` sin cuerpo. Si el ID no existe, devuelve `404`.
