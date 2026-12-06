@@ -1,4 +1,3 @@
-using FluentValidation;
 using Productos.Application.Abstracciones.Mensajeria;
 using Productos.Domain;
 using Productos.Domain.Entidades;
@@ -14,17 +13,12 @@ public sealed class ProductoNoEncontradoException(int id)
 
 internal sealed class ManejadorActualizarProducto(
     IRepositorioProductos repositorio,
-    IUnidadDeTrabajo unidadDeTrabajo,
-    IValidator<ActualizarProductoComando> validador)
+    IUnidadDeTrabajo unidadDeTrabajo)
     : IManejadorComando<ActualizarProductoComando, ProductoRespuesta>
 {
     public async Task<ProductoRespuesta> Manejar(
         ActualizarProductoComando comando, CancellationToken cancelacion)
     {
-        var validacion = await validador.ValidateAsync(comando, cancelacion);
-        if (!validacion.IsValid)
-            throw new ValidationException(validacion.Errors);
-
         var producto = await repositorio.ObtenerPorIdAsync(comando.Id, cancelacion)
             ?? throw new ProductoNoEncontradoException(comando.Id);
 

@@ -15,24 +15,6 @@ internal sealed class RepositorioProductos(ContextoProductos contexto) : IReposi
         return filasEliminadas == 1;
     }
 
-    public async Task<IReadOnlyList<Producto>> BuscarAsync(
-        string? nombre, CancellationToken cancelacion = default)
-    {
-        var consulta = contexto.Productos.AsNoTracking();
-
-        if (!string.IsNullOrWhiteSpace(nombre))
-        {
-            var termino = nombre.Trim()
-                .Replace("\\", "\\\\")
-                .Replace("%", "\\%")
-                .Replace("_", "\\_");
-            consulta = consulta.Where(producto =>
-                EF.Functions.ILike(producto.Nombre, $"%{termino}%", "\\"));
-        }
-
-        return await consulta.OrderBy(producto => producto.Id).ToListAsync(cancelacion);
-    }
-
     public Task<Producto?> ObtenerPorIdAsync(int id, CancellationToken cancelacion = default)
         => contexto.Productos.SingleOrDefaultAsync(producto => producto.Id == id, cancelacion);
 

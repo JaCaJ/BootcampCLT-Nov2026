@@ -16,10 +16,10 @@ Si cambia el Dockerfile, volver a ejecutar `docker compose up --build -d`.
 
 - POST de productos: <http://localhost:5162/v1/api/productos>
 - GET de productos: <http://localhost:5162/v1/api/productos> (admite `?search=texto`)
-- GET de producto por ID: `http://localhost:5162/v1/api/products/{id}`. Devuelve `200` con el producto o `404` si no existe.
-- PUT de producto: `http://localhost:5162/v1/api/products/{id}`
-- PATCH de producto: `http://localhost:5162/v1/api/products/{id}`. Acepta uno o más de los campos del PUT. Por ejemplo, `{"stock": 0}` modifica solo el stock. Devuelve `200` con el producto actualizado, `400` si el cuerpo está vacío, contiene campos inválidos o el nombre ya está en uso, y `404` si el producto no existe.
-- DELETE de producto: `http://localhost:5162/v1/api/products/{id}`. Elimina el producto y devuelve `204` sin cuerpo. Si el ID no existe, devuelve `404`.
+- GET de producto por ID: `http://localhost:5162/v1/api/productos/{id}`. Devuelve `200` con el producto o `404` si no existe.
+- PUT de producto: `http://localhost:5162/v1/api/productos/{id}`
+- PATCH de producto: `http://localhost:5162/v1/api/productos/{id}`. Acepta uno o más de los campos del PUT. Por ejemplo, `{"stock": 0}` modifica solo el stock. Devuelve `200` con el producto actualizado, `400` si el cuerpo está vacío, contiene campos inválidos o el nombre ya está en uso, y `404` si el producto no existe.
+- DELETE de producto: `http://localhost:5162/v1/api/productos/{id}`. Elimina el producto y devuelve `204` sin cuerpo. Si el ID no existe, devuelve `404`.
 - Scalar: <http://localhost:5162/scalar>
 - PostgreSQL: `localhost:5433`, base y usuario `productos`, contraseña de desarrollo `productos_dev`.
 
@@ -58,8 +58,11 @@ comando CQRS y EF Core.
 El GET usa una consulta CQRS: sin `search` devuelve todos los productos y con
 `search` busca coincidencias parciales en el nombre sin distinguir mayúsculas.
 Siempre responde `200` con una lista ordenada por `id`, vacía si no hay coincidencias.
+Las consultas usan un almacén de lectura separado del repositorio de escritura y
+proyectan directamente a DTOs sin seguimiento de entidades.
 El POST valida nombre, precio, stock y stock mínimo con FluentValidation y devuelve
 `400` para datos inválidos o un nombre ya existente, sin distinguir mayúsculas.
+Un pipeline común ejecuta los validadores y registra la duración de comandos y consultas.
 Las operaciones con PostgreSQL reintentan fallos transitorios y devuelven `503` si
 se agotan los reintentos.
 El PUT reemplaza `nombre`, `precio`, `stock` y `stockMinimo` y devuelve `200` con

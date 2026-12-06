@@ -1,4 +1,3 @@
-using FluentValidation;
 using Productos.Application.Abstracciones.Mensajeria;
 using Productos.Domain;
 using Productos.Domain.Entidades;
@@ -31,16 +30,11 @@ public sealed record ProductoRespuesta(
 internal sealed class ManejadorCrearProducto(
     IRepositorioProductos repositorio,
     IUnidadDeTrabajo unidadDeTrabajo,
-    TimeProvider reloj,
-    IValidator<CrearProductoComando> validador) : IManejadorComando<CrearProductoComando, ProductoRespuesta>
+    TimeProvider reloj) : IManejadorComando<CrearProductoComando, ProductoRespuesta>
 {
     public async Task<ProductoRespuesta> Manejar(
         CrearProductoComando comando, CancellationToken cancelacion)
     {
-        var validacion = await validador.ValidateAsync(comando, cancelacion);
-        if (!validacion.IsValid)
-            throw new ValidationException(validacion.Errors);
-
         var producto = Producto.Crear(
             comando.Nombre, comando.Precio, comando.Stock, comando.StockMinimo,
             reloj.GetUtcNow().UtcDateTime);

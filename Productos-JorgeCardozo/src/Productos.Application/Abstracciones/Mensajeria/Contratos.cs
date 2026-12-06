@@ -1,8 +1,17 @@
 namespace Productos.Application.Abstracciones.Mensajeria;
 
-public interface IComando<TRespuesta> { }
+public interface IMensaje<TRespuesta> { }
 
-public interface IConsulta<TRespuesta> { }
+public interface IComando<TRespuesta> : IMensaje<TRespuesta> { }
+
+public interface IConsulta<TRespuesta> : IMensaje<TRespuesta> { }
+
+public interface IComportamiento<TMensaje, TRespuesta>
+    where TMensaje : IMensaje<TRespuesta>
+{
+    Task<TRespuesta> Manejar(
+        TMensaje mensaje, Func<Task<TRespuesta>> siguiente, CancellationToken cancelacion);
+}
 
 public interface IManejadorComando<in TComando, TRespuesta>
     where TComando : IComando<TRespuesta>

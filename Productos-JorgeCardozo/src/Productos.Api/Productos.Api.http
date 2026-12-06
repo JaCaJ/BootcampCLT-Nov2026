@@ -8,7 +8,7 @@ GET {{DireccionServidor}}/v1/api/productos?search=cuaderno
 
 ###
 
-GET {{DireccionServidor}}/v1/api/products/1
+GET {{DireccionServidor}}/v1/api/productos/1
 
 ###
 
@@ -24,7 +24,7 @@ Content-Type: application/json
 
 ###
 
-PUT {{DireccionServidor}}/v1/api/products/1
+PUT {{DireccionServidor}}/v1/api/productos/1
 Content-Type: application/json
 
 {
@@ -36,7 +36,7 @@ Content-Type: application/json
 
 ###
 
-PATCH {{DireccionServidor}}/v1/api/products/1
+PATCH {{DireccionServidor}}/v1/api/productos/1
 Content-Type: application/json
 
 {
@@ -45,4 +45,4 @@ Content-Type: application/json
 
 ###
 
-DELETE {{DireccionServidor}}/v1/api/products/1
+DELETE {{DireccionServidor}}/v1/api/productos/1

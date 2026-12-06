@@ -25,7 +25,7 @@ public static class RutasProductos
             .Produces<IReadOnlyList<ProductoListadoRespuesta>>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
-        rutas.MapGet("/v1/api/products/{id:int}", async (
+        rutas.MapGet("/v1/api/productos/{id:int}", async (
                 int id,
                 IEmisor emisor,
                 CancellationToken cancelacion) =>
@@ -55,7 +55,7 @@ public static class RutasProductos
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
-        rutas.MapPut("/v1/api/products/{id}", async (
+        rutas.MapPut("/v1/api/productos/{id}", async (
                 int id,
                 ActualizarProductoSolicitud solicitud,
                 IEmisor emisor,
@@ -73,7 +73,7 @@ public static class RutasProductos
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
-        rutas.MapPatch("/v1/api/products/{id}", async (
+        rutas.MapPatch("/v1/api/productos/{id}", async (
                 int id,
                 ActualizarProductoParcialSolicitud solicitud,
                 IEmisor emisor,
@@ -91,7 +91,7 @@ public static class RutasProductos
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
-        rutas.MapDelete("/v1/api/products/{id}", async (int id, IEmisor emisor, CancellationToken cancelacion) =>
+        rutas.MapDelete("/v1/api/productos/{id}", async (int id, IEmisor emisor, CancellationToken cancelacion) =>
             {
                 await emisor.Enviar<EliminarProductoComando, int>(new EliminarProductoComando(id), cancelacion);
                 return TypedResults.NoContent();
