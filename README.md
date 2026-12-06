@@ -14,7 +14,7 @@ Al guardar archivos `.cs`, reinicia la API sin reconstruir la imagen.
 Para ver la salida de compilación: `docker compose logs -f api`.
 Si cambia el Dockerfile, volver a ejecutar `docker compose up --build -d`.
 
-- POST de productos: <http://localhost:5162/v1/api/productos>
+- POST de productos: <http://localhost:5162/v1/api/productos>. Devuelve `201` y la URL del producto creado en la cabecera `Location`.
 - GET de productos: <http://localhost:5162/v1/api/productos> (admite `?search=texto`)
 - GET de producto por ID: `http://localhost:5162/v1/api/productos/{id}`. Devuelve `200` con el producto o `404` si no existe.
 - PUT de producto: `http://localhost:5162/v1/api/productos/{id}`

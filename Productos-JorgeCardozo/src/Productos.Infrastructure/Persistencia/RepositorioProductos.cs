@@ -7,13 +7,7 @@ internal sealed class RepositorioProductos(ContextoProductos contexto) : IReposi
 {
     public void Agregar(Producto producto) => contexto.Productos.Add(producto);
 
-    public async Task<bool> EliminarPorIdAsync(int id, CancellationToken cancelacion = default)
-    {
-        var filasEliminadas = await contexto.Productos
-            .Where(producto => producto.Id == id)
-            .ExecuteDeleteAsync(cancelacion);
-        return filasEliminadas == 1;
-    }
+    public void Eliminar(Producto producto) => contexto.Productos.Remove(producto);
 
     public Task<Producto?> ObtenerPorIdAsync(int id, CancellationToken cancelacion = default)
         => contexto.Productos.SingleOrDefaultAsync(producto => producto.Id == id, cancelacion);

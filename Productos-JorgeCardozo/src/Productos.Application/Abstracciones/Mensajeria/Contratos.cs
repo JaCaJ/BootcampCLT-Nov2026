@@ -13,23 +13,21 @@ public interface IComportamiento<TMensaje, TRespuesta>
         TMensaje mensaje, Func<Task<TRespuesta>> siguiente, CancellationToken cancelacion);
 }
 
-public interface IManejadorComando<in TComando, TRespuesta>
-    where TComando : IComando<TRespuesta>
+public interface IManejadorMensaje<in TMensaje, TRespuesta>
+    where TMensaje : IMensaje<TRespuesta>
 {
-    Task<TRespuesta> Manejar(TComando comando, CancellationToken cancelacion);
+    Task<TRespuesta> Manejar(TMensaje mensaje, CancellationToken cancelacion);
 }
 
-public interface IManejadorConsulta<in TConsulta, TRespuesta>
+public interface IManejadorComando<in TComando, TRespuesta> : IManejadorMensaje<TComando, TRespuesta>
+    where TComando : IComando<TRespuesta>
+{ }
+
+public interface IManejadorConsulta<in TConsulta, TRespuesta> : IManejadorMensaje<TConsulta, TRespuesta>
     where TConsulta : IConsulta<TRespuesta>
-{
-    Task<TRespuesta> Manejar(TConsulta consulta, CancellationToken cancelacion);
-}
+{ }
 
 public interface IEmisor
 {
-    Task<TRespuesta> Enviar<TComando, TRespuesta>(TComando comando, CancellationToken cancelacion = default)
-        where TComando : IComando<TRespuesta>;
-
-    Task<TRespuesta> Consultar<TConsulta, TRespuesta>(TConsulta consulta, CancellationToken cancelacion = default)
-        where TConsulta : IConsulta<TRespuesta>;
+    Task<TRespuesta> Enviar<TRespuesta>(IMensaje<TRespuesta> mensaje, CancellationToken cancelacion = default);
 }

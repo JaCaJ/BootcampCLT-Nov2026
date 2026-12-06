@@ -16,8 +16,7 @@ public static class RutasProductos
                 IEmisor emisor,
                 CancellationToken cancelacion) =>
             {
-                var productos = await emisor.Consultar<BuscarProductosConsulta, IReadOnlyList<ProductoListadoRespuesta>>(
-                    new BuscarProductosConsulta(search), cancelacion);
+                var productos = await emisor.Enviar(new BuscarProductosConsulta(search), cancelacion);
                 return TypedResults.Ok(productos);
             })
             .WithName("BuscarProductos")
@@ -30,8 +29,7 @@ public static class RutasProductos
                 IEmisor emisor,
                 CancellationToken cancelacion) =>
             {
-                var producto = await emisor.Consultar<ObtenerProductoPorIdConsulta, ProductoListadoRespuesta>(
-                    new ObtenerProductoPorIdConsulta(id), cancelacion);
+                var producto = await emisor.Enviar(new ObtenerProductoPorIdConsulta(id), cancelacion);
                 return TypedResults.Ok(producto);
             })
             .WithName("ObtenerProductoPorId")
@@ -45,9 +43,9 @@ public static class RutasProductos
                 IEmisor emisor,
                 CancellationToken cancelacion) =>
             {
-                var producto = await emisor.Enviar<CrearProductoComando, ProductoRespuesta>(
+                var producto = await emisor.Enviar(
                     new CrearProductoComando(solicitud.Nombre, solicitud.Precio, solicitud.Stock, solicitud.StockMinimo), cancelacion);
-                return TypedResults.Json(producto, statusCode: StatusCodes.Status201Created);
+                return TypedResults.CreatedAtRoute(producto, "ObtenerProductoPorId", new { id = producto.Id });
             })
             .WithName("CrearProducto")
             .WithTags("Productos")
@@ -61,7 +59,7 @@ public static class RutasProductos
                 IEmisor emisor,
                 CancellationToken cancelacion) =>
             {
-                var producto = await emisor.Enviar<ActualizarProductoComando, ProductoRespuesta>(
+                var producto = await emisor.Enviar(
                     new ActualizarProductoComando(
                         id, solicitud.Nombre, solicitud.Precio, solicitud.Stock, solicitud.StockMinimo), cancelacion);
                 return TypedResults.Ok(producto);
@@ -81,7 +79,7 @@ public static class RutasProductos
             {
                 var comando = new ActualizarProductoComando(
                     id, solicitud.Nombre, solicitud.Precio, solicitud.Stock, solicitud.StockMinimo, EsParcial: true);
-                var producto = await emisor.Enviar<ActualizarProductoComando, ProductoRespuesta>(comando, cancelacion);
+                var producto = await emisor.Enviar(comando, cancelacion);
                 return TypedResults.Ok(producto);
             })
             .WithName("ActualizarProductoParcial")
@@ -93,7 +91,7 @@ public static class RutasProductos
 
         rutas.MapDelete("/v1/api/productos/{id}", async (int id, IEmisor emisor, CancellationToken cancelacion) =>
             {
-                await emisor.Enviar<EliminarProductoComando, int>(new EliminarProductoComando(id), cancelacion);
+                await emisor.Enviar(new EliminarProductoComando(id), cancelacion);
                 return TypedResults.NoContent();
             })
             .WithName("EliminarProducto")
