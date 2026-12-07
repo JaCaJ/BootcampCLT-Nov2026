@@ -6,3 +6,5 @@ obj/
 .env
 .env.*
 !.env.example
+k8s/secret.env
+k8s/secret.yaml

@@ -20,3 +20,7 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Conexión local de Kubernetes
+Productos-JorgeCardozo/k8s/secret.env
+Productos-JorgeCardozo/k8s/secret.yaml

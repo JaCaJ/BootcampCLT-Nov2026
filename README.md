@@ -1,5 +1,8 @@
 ## Ejecutar la API y PostgreSQL con Docker
 
+Para desplegar la API en Minikube con una imagen de Docker Hub, seguir la
+[guía de Kubernetes](Productos-JorgeCardozo/k8s/README.md).
+
 La solución .NET está en `Productos-JorgeCardozo/Productos.slnx` y agrupa las
 cuatro capas. Se puede compilar desde esa carpeta con `dotnet build Productos.slnx`.
 

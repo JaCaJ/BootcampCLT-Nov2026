@@ -23,6 +23,8 @@ RUN dotnet publish "src/Productos.Api/Productos.Api.csproj" \
     --configuration Release \
     --output /app/publish \
     --no-restore \
+    -m:1 \
+    -p:BuildInParallel=false \
     /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
