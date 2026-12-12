@@ -1,0 +1,55 @@
+replicaCount: 1
+
+image:
+  repository: docker.io/jacaj/productos-api
+  tag: "1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 9090
+
+configMap:
+  name: productos-api-config
+  aspnetcoreEnvironment: Development
+  aspnetcoreHttpPorts: "9090"
+  loggingDefault: Information
+  loggingMicrosoftAspNetCore: Warning
+
+# Por defecto, crear este Secret fuera de Helm con k8s/secret.env.
+secret:
+  name: productos-api-secret
+  create: false
+  connectionString: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+probes:
+  startup:
+    failureThreshold: 30
+    periodSeconds: 2
+  readiness:
+    initialDelaySeconds: 2
+    periodSeconds: 10
+  liveness:
+    initialDelaySeconds: 10
+    periodSeconds: 20
+
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
