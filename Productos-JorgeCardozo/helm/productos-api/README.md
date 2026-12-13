@@ -27,6 +27,10 @@ La clave `ConnectionStrings__Productos` del archivo configura `ConnectionStrings
 
 ## Instalar o actualizar
 
+Para usar Serilog y Seq, instala [Seq en Minikube](../../k8s/seq/README.md)
+y despliega una imagen compilada con la integración. La guía incluye los
+comandos para construirla y cargarla en Minikube sin publicarla.
+
 ```bash
 helm lint ./helm/productos-api
 helm template productos-api ./helm/productos-api --namespace productos > /dev/null
@@ -36,6 +40,12 @@ helm upgrade --install productos-api ./helm/productos-api \
 ```
 
 Puedes cambiar la etiqueta, las réplicas o el tipo de Service con `--set-string image.tag=1.1`, `--set replicaCount=2` o `--set service.type=NodePort`. Los valores predeterminados están en `values.yaml`.
+
+El chart envía logs a `http://seq.logging.svc.cluster.local:5341` por defecto.
+Puedes cambiar ese destino con `--set-string configMap.seqServerUrl=http://otro-seq:5341`
+o dejar el valor vacío para usar solo la consola. El nivel mínimo se configura
+con `configMap.loggingDefault`. Si Seq requiere una clave de ingesta, agrega
+`Seq__ApiKey` al Secret referenciado por el Deployment y reinicia los pods.
 
 ## Verificar y abrir la API
 

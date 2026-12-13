@@ -3,6 +3,9 @@
 Para desplegar la API en Minikube con una imagen de Docker Hub, seguir la
 [guía de Kubernetes](Productos-JorgeCardozo/k8s/README.md).
 
+Para desplegar Seq en Minikube y consultar los logs estructurados de Productos.Api,
+seguir el [ejercicio de Serilog y Seq](Productos-JorgeCardozo/k8s/seq/README.md).
+
 La solución .NET está en `Productos-JorgeCardozo/Productos.slnx` y agrupa las
 cuatro capas. Se puede compilar desde esa carpeta con `dotnet build Productos.slnx`.
 
@@ -65,7 +68,7 @@ Las consultas usan un almacén de lectura separado del repositorio de escritura 
 proyectan directamente a DTOs sin seguimiento de entidades.
 El POST valida nombre, precio, stock y stock mínimo con FluentValidation y devuelve
 `400` para datos inválidos o un nombre ya existente, sin distinguir mayúsculas.
-Un pipeline común ejecuta los validadores y registra la duración de comandos y consultas.
+Un pipeline común ejecuta los validadores y registra la duración de comandos y consultas en nivel `Debug`.
 Las operaciones con PostgreSQL reintentan fallos transitorios y devuelven `503` si
 se agotan los reintentos.
 El PUT reemplaza `nombre`, `precio`, `stock` y `stockMinimo` y devuelve `200` con

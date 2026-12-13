@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Productos.Application.Abstracciones.Mensajeria;
 using Productos.Domain;
 using Productos.Domain.Entidades;
@@ -30,7 +31,8 @@ public sealed record ProductoRespuesta(
 internal sealed class ManejadorCrearProducto(
     IRepositorioProductos repositorio,
     IUnidadDeTrabajo unidadDeTrabajo,
-    TimeProvider reloj) : IManejadorComando<CrearProductoComando, ProductoRespuesta>
+    TimeProvider reloj,
+    ILogger<ManejadorCrearProducto> registro) : IManejadorComando<CrearProductoComando, ProductoRespuesta>
 {
     public async Task<ProductoRespuesta> Manejar(
         CrearProductoComando comando, CancellationToken cancelacion)
@@ -43,6 +45,8 @@ internal sealed class ManejadorCrearProducto(
 
         repositorio.Agregar(producto);
         await unidadDeTrabajo.GuardarCambiosAsync(cancelacion);
+        registro.LogInformation("Producto creado {ProductId} {ProductName} (stock {Stock}, precio {Price})",
+            producto.Id, producto.Nombre, producto.Stock, producto.Precio);
 
         return ProductoRespuesta.DesdeProducto(producto);
     }

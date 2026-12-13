@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Productos.Application.Abstracciones.Mensajeria;
 using Productos.Domain;
 using Productos.Domain.Entidades;
@@ -13,7 +14,8 @@ public sealed class ProductoNoEncontradoException(int id)
 
 internal sealed class ManejadorActualizarProducto(
     IRepositorioProductos repositorio,
-    IUnidadDeTrabajo unidadDeTrabajo)
+    IUnidadDeTrabajo unidadDeTrabajo,
+    ILogger<ManejadorActualizarProducto> registro)
     : IManejadorComando<ActualizarProductoComando, ProductoRespuesta>
 {
     public async Task<ProductoRespuesta> Manejar(
@@ -31,6 +33,12 @@ internal sealed class ManejadorActualizarProducto(
             comando.Stock ?? producto.Stock,
             comando.StockMinimo ?? producto.StockMinimo);
         await unidadDeTrabajo.GuardarCambiosAsync(cancelacion);
+
+        if (comando.EsParcial)
+            registro.LogInformation("Producto modificado parcialmente {ProductId} {ProductName}", producto.Id, producto.Nombre);
+        else
+            registro.LogInformation("Producto actualizado {ProductId} {ProductName}", producto.Id, producto.Nombre);
+
         return ProductoRespuesta.DesdeProducto(producto);
     }
 }

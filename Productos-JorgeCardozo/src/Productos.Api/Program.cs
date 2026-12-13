@@ -1,5 +1,7 @@
-using Productos.Api.Rutas;
+using Productos.Api.Logging;
 using Productos.Api.ManejoErrores;
+using Productos.Api.Middleware;
+using Productos.Api.Rutas;
 using Productos.Application;
 using Productos.Infrastructure;
 using Productos.Infrastructure.Persistencia;
@@ -7,40 +9,65 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using Scalar.AspNetCore;
+using Serilog;
 
-var configurador = WebApplication.CreateBuilder(args);
-
-configurador.Services.AddOpenApi();
-configurador.Services.AddProblemDetails();
-configurador.Services.AddExceptionHandler<ManejadorErroresSolicitud>();
-configurador.Services.AgregarAplicacion();
-configurador.Services.AgregarInfraestructura(configurador.Configuration);
-
-var aplicacion = configurador.Build();
+Log.Logger = ConfiguracionSerilog.CrearLoggerDeArranque();
 
 try
 {
-    await using var alcance = aplicacion.Services.CreateAsyncScope();
-    var contexto = alcance.ServiceProvider.GetRequiredService<ContextoProductos>();
-    await contexto.Database.CreateExecutionStrategy().ExecuteAsync(
-        () => contexto.Database.MigrateAsync());
+    var configurador = WebApplication.CreateBuilder(args);
+    configurador.Host.UseSerilog((contexto, _, registro) =>
+        ConfiguracionSerilog.Configurar(registro, contexto.Configuration, contexto.HostingEnvironment));
+
+    configurador.Services.AddOpenApi();
+    configurador.Services.AddProblemDetails();
+    configurador.Services.AddExceptionHandler<ManejadorErroresSolicitud>();
+    configurador.Services.AgregarAplicacion();
+    configurador.Services.AgregarInfraestructura(configurador.Configuration);
+
+    var aplicacion = configurador.Build();
+
+    try
+    {
+        await using var alcance = aplicacion.Services.CreateAsyncScope();
+        var contexto = alcance.ServiceProvider.GetRequiredService<ContextoProductos>();
+        await contexto.Database.CreateExecutionStrategy().ExecuteAsync(
+            () => contexto.Database.MigrateAsync());
+    }
+    catch (Exception excepcion) when (
+        excepcion is RetryLimitExceededException
+        || excepcion is NpgsqlException errorPostgres
+            && (errorPostgres is not PostgresException || errorPostgres.IsTransient))
+    {
+        aplicacion.Logger.LogWarning(excepcion,
+            "PostgreSQL no está disponible al iniciar. La API devolverá 503 hasta recuperar la conexión.");
+    }
+
+    // El registro HTTP lee el estado y la excepción después del manejador.
+    aplicacion.UseMiddleware<RegistroSolicitudesMiddleware>();
+    aplicacion.UseExceptionHandler(new ExceptionHandlerOptions
+    {
+        SuppressDiagnosticsCallback = _ => true
+    });
+
+    if (aplicacion.Environment.IsDevelopment())
+    {
+        aplicacion.MapOpenApi();
+        aplicacion.MapScalarApiReference();
+    }
+
+    aplicacion.MapearRutasProductos();
+
+    Log.Information("Iniciando la API de Productos");
+    await aplicacion.RunAsync();
+    return 0;
 }
-catch (Exception excepcion) when (
-    excepcion is RetryLimitExceededException
-    || excepcion is NpgsqlException errorPostgres
-        && (errorPostgres is not PostgresException || errorPostgres.IsTransient))
+catch (Exception excepcion) when (excepcion is not HostAbortedException)
 {
-    aplicacion.Logger.LogWarning(excepcion, "PostgreSQL no está disponible al iniciar; la API devolverá 503 hasta recuperar la conexión.");
+    Log.Fatal(excepcion, "La API de Productos terminó inesperadamente");
+    return 1;
 }
-
-aplicacion.UseExceptionHandler();
-
-if (aplicacion.Environment.IsDevelopment())
+finally
 {
-    aplicacion.MapOpenApi();
-    aplicacion.MapScalarApiReference();
+    await Log.CloseAndFlushAsync();
 }
-
-aplicacion.MapearRutasProductos();
-
-aplicacion.Run();

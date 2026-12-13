@@ -14,6 +14,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Productos: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-productos};Username=${POSTGRES_USER:-productos};Password=${POSTGRES_PASSWORD:-productos_dev}"
+      Seq__ServerUrl: "${SEQ_SERVER_URL:-}"
     depends_on:
       postgres:
         condition: service_healthy

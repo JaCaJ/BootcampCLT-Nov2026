@@ -9,6 +9,10 @@ Compose en el equipo anfitrión y se accede desde el pod mediante
 
 Ejecutar los comandos desde `Productos-JorgeCardozo/`.
 
+Para enviar los logs de la API a Seq, seguir la [guía de observabilidad](seq/README.md).
+Estos manifiestos usan la misma URL de ingesta por defecto que el chart Helm.
+Actualizar la etiqueta de `k8s/deployment.yaml` al publicar la imagen con Serilog.
+
 ## 1. Publicar la imagen
 
 El repositorio de Docker Hub debe ser **público**. Iniciar sesión y publicar

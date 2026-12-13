@@ -16,6 +16,7 @@ configMap:
   aspnetcoreHttpPorts: "9090"
   loggingDefault: Information
   loggingMicrosoftAspNetCore: Warning
+  seqServerUrl: http://seq.logging.svc.cluster.local:5341
 
 # Por defecto, crear este Secret fuera de Helm con k8s/secret.env.
 secret:
