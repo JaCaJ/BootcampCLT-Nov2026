@@ -1,30 +1,46 @@
+using System.ComponentModel.DataAnnotations;
+using Productos.Api.ManejoErrores;
 using Productos.Application.Abstracciones.Mensajeria;
 using Productos.Application.Productos.Comandos;
 using Productos.Application.Productos.Consultas;
 
 namespace Productos.Api.Rutas;
 
-public sealed record CrearProductoSolicitud(string? Nombre, long? Precio, int? Stock, int? StockMinimo);
-public sealed record ActualizarProductoSolicitud(string? Nombre, long? Precio, int? Stock, int? StockMinimo);
+public sealed record CrearProductoSolicitud(
+    [property: Required] string? Nombre,
+    [property: Required] long? Precio,
+    [property: Required] int? Stock,
+    [property: Required] int? StockMinimo);
+
+public sealed record ActualizarProductoSolicitud(
+    [property: Required] string? Nombre,
+    [property: Required] long? Precio,
+    [property: Required] int? Stock,
+    [property: Required] int? StockMinimo);
 
 public static class RutasProductos
 {
     public static IEndpointRouteBuilder MapearRutasProductos(this IEndpointRouteBuilder rutas)
     {
-        rutas.MapGet("/v1/api/productos", async (
+        var productos = rutas.MapGroup("/v1/api/productos")
+            .WithTags("Productos")
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        productos.MapGet("", async (
                 string? search,
                 IEmisor emisor,
                 CancellationToken cancelacion) =>
             {
-                var productos = await emisor.Enviar(new BuscarProductosConsulta(search), cancelacion);
-                return TypedResults.Ok(productos);
+                var listado = await emisor.Enviar(new BuscarProductosConsulta(search), cancelacion);
+                return TypedResults.Ok(listado);
             })
             .WithName("BuscarProductos")
-            .WithTags("Productos")
-            .Produces<IReadOnlyList<ProductoListadoRespuesta>>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .WithSummary("Lista los productos")
+            .WithDescription("El parámetro opcional `search` filtra por nombre sin distinguir mayúsculas. Devuelve una lista vacía si no hay coincidencias.")
+            .Produces<IReadOnlyList<ProductoListadoRespuesta>>(StatusCodes.Status200OK);
 
-        rutas.MapGet("/v1/api/productos/{id:int}", async (
+        productos.MapGet("/{id:int}", async (
                 int id,
                 IEmisor emisor,
                 CancellationToken cancelacion) =>
@@ -33,12 +49,11 @@ public static class RutasProductos
                 return TypedResults.Ok(producto);
             })
             .WithName("ObtenerProductoPorId")
-            .WithTags("Productos")
+            .WithSummary("Obtiene un producto por ID")
             .Produces<ProductoListadoRespuesta>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-        rutas.MapPost("/v1/api/productos", async (
+        productos.MapPost("", async (
                 CrearProductoSolicitud solicitud,
                 IEmisor emisor,
                 CancellationToken cancelacion) =>
@@ -48,12 +63,13 @@ public static class RutasProductos
                 return TypedResults.CreatedAtRoute(producto, "ObtenerProductoPorId", new { id = producto.Id });
             })
             .WithName("CrearProducto")
-            .WithTags("Productos")
+            .WithSummary("Crea un producto")
+            .WithDescription("La respuesta `201` incluye la URL del producto en `Location`. Si falla la validación, `errors` contiene una lista de mensajes por campo.")
             .Produces<ProductoRespuesta>(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .Produces<ProblemaSolicitudInvalida>(StatusCodes.Status400BadRequest, "application/problem+json")
+            .ProducesProblem(StatusCodes.Status415UnsupportedMediaType);
 
-        rutas.MapPut("/v1/api/productos/{id}", async (
+        productos.MapPut("/{id}", async (
                 int id,
                 ActualizarProductoSolicitud solicitud,
                 IEmisor emisor,
@@ -65,13 +81,14 @@ public static class RutasProductos
                 return TypedResults.Ok(producto);
             })
             .WithName("ActualizarProducto")
-            .WithTags("Productos")
+            .WithSummary("Reemplaza los datos de un producto")
+            .WithDescription("Requiere `nombre`, `precio`, `stock` y `stockMinimo`. Si falla la validación, `errors` contiene una lista de mensajes por campo.")
             .Produces<ProductoRespuesta>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .Produces<ProblemaSolicitudInvalida>(StatusCodes.Status400BadRequest, "application/problem+json")
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .ProducesProblem(StatusCodes.Status415UnsupportedMediaType);
 
-        rutas.MapPatch("/v1/api/productos/{id}", async (
+        productos.MapPatch("/{id}", async (
                 int id,
                 ActualizarProductoParcialSolicitud solicitud,
                 IEmisor emisor,
@@ -83,24 +100,24 @@ public static class RutasProductos
                 return TypedResults.Ok(producto);
             })
             .WithName("ActualizarProductoParcial")
-            .WithTags("Productos")
+            .WithSummary("Actualiza uno o más campos de un producto")
+            .WithDescription("Conserva los campos omitidos. Requiere al menos un campo conocido con un valor distinto de `null`. Si falla la validación, `errors` contiene una lista de mensajes por campo.")
             .Produces<ProductoRespuesta>(StatusCodes.Status200OK)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .Produces<ProblemaSolicitudInvalida>(StatusCodes.Status400BadRequest, "application/problem+json")
             .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .ProducesProblem(StatusCodes.Status415UnsupportedMediaType);
 
-        rutas.MapDelete("/v1/api/productos/{id}", async (int id, IEmisor emisor, CancellationToken cancelacion) =>
+        productos.MapDelete("/{id}", async (int id, IEmisor emisor, CancellationToken cancelacion) =>
             {
                 await emisor.Enviar(new EliminarProductoComando(id), cancelacion);
                 return TypedResults.NoContent();
             })
             .WithName("EliminarProducto")
-            .WithTags("Productos")
+            .WithSummary("Elimina un producto")
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return rutas;
     }
-
 }

@@ -21,6 +21,7 @@ try
 
     configurador.Services.AddOpenApi();
     configurador.Services.AddProblemDetails();
+    configurador.Services.Configure<RouteHandlerOptions>(opciones => opciones.ThrowOnBadRequest = true);
     configurador.Services.AddExceptionHandler<ManejadorErroresSolicitud>();
     configurador.Services.AgregarAplicacion();
     configurador.Services.AgregarInfraestructura(configurador.Configuration);
@@ -49,6 +50,7 @@ try
     {
         SuppressDiagnosticsCallback = _ => true
     });
+    aplicacion.UseStatusCodePages();
 
     if (aplicacion.Environment.IsDevelopment())
     {

@@ -13,52 +13,50 @@ public sealed class ManejadorErroresSolicitud(IProblemDetailsService detallesPro
     public async ValueTask<bool> TryHandleAsync(
         HttpContext contexto, Exception excepcion, CancellationToken cancelacion)
     {
-        var estado = excepcion switch
+        var problema = excepcion switch
         {
-            ExcepcionDominio => StatusCodes.Status400BadRequest,
-            ValidationException => StatusCodes.Status400BadRequest,
-            ProductoNoEncontradoException => StatusCodes.Status404NotFound,
-            BadHttpRequestException solicitudInvalida => solicitudInvalida.StatusCode,
-            RetryLimitExceededException => StatusCodes.Status503ServiceUnavailable,
+            ValidationException validacion => new ProblemaSolicitudInvalida
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Producto inválido",
+                Detail = "La solicitud contiene datos inválidos.",
+                Errors = validacion.Errors
+                    .GroupBy(error => error.PropertyName)
+                    .ToDictionary(grupo => grupo.Key, grupo => grupo.Select(error => error.ErrorMessage).ToArray())
+            },
+            ExcepcionDominio => CrearProblema(StatusCodes.Status400BadRequest, "Producto inválido", excepcion.Message),
+            ProductoNoEncontradoException => CrearProblema(
+                StatusCodes.Status404NotFound, "Producto no encontrado", excepcion.Message),
+            BadHttpRequestException { StatusCode: StatusCodes.Status400BadRequest } => CrearProblema(
+                StatusCodes.Status400BadRequest, "Solicitud inválida",
+                "La solicitud contiene datos mal formados o valores de un tipo incorrecto."),
+            BadHttpRequestException { StatusCode: StatusCodes.Status415UnsupportedMediaType } => CrearProblema(
+                StatusCodes.Status415UnsupportedMediaType, "Tipo de contenido no admitido",
+                "Envía el cuerpo de la solicitud como JSON."),
+            BadHttpRequestException solicitudInvalida => CrearProblema(solicitudInvalida.StatusCode, "Solicitud inválida"),
+            RetryLimitExceededException => CrearProblemaBaseNoDisponible(),
             NpgsqlException errorPostgres when errorPostgres is not PostgresException || errorPostgres.IsTransient
-                => StatusCodes.Status503ServiceUnavailable,
-            _ => 0
+                => CrearProblemaBaseNoDisponible(),
+            _ => CrearProblema(StatusCodes.Status500InternalServerError, "Error interno")
         };
-        if (estado == 0)
-            return false;
 
-        contexto.Response.StatusCode = estado;
+        contexto.Response.StatusCode = problema.Status!.Value;
         return await detallesProblema.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = contexto,
             Exception = excepcion,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = estado,
-                Title = estado switch
-                {
-                    StatusCodes.Status503ServiceUnavailable => "Base de datos no disponible",
-                    StatusCodes.Status404NotFound => "Producto no encontrado",
-                    _ when excepcion is ExcepcionDominio or ValidationException => "Producto inválido",
-                    _ => "Solicitud inválida"
-                },
-                Detail = estado switch
-                {
-                    StatusCodes.Status503ServiceUnavailable => "No se pudo acceder a PostgreSQL después de reintentar.",
-                    StatusCodes.Status404NotFound => excepcion.Message,
-                    _ when excepcion is ExcepcionDominio => excepcion.Message,
-                    _ when excepcion is ValidationException => "La solicitud contiene datos inválidos.",
-                    _ => "El cuerpo JSON es inválido o contiene tipos de datos incorrectos."
-                },
-                Extensions = excepcion is ValidationException validacion
-                    ? new Dictionary<string, object?>
-                    {
-                        ["errors"] = validacion.Errors
-                            .GroupBy(error => error.PropertyName)
-                            .ToDictionary(grupo => grupo.Key, grupo => grupo.Select(error => error.ErrorMessage).ToArray())
-                    }
-                    : new Dictionary<string, object?>()
-            }
+            ProblemDetails = problema
         });
     }
+
+    private static ProblemDetails CrearProblemaBaseNoDisponible() => CrearProblema(
+        StatusCodes.Status503ServiceUnavailable, "Base de datos no disponible",
+        "No se pudo acceder a PostgreSQL después de reintentar.");
+
+    private static ProblemDetails CrearProblema(int estado, string titulo, string? detalle = null) => new()
+    {
+        Status = estado,
+        Title = titulo,
+        Detail = detalle
+    };
 }

@@ -1,4 +1,5 @@
 @DireccionServidor = http://localhost:5162
+@IdInexistente = 2147483647
 
 GET {{DireccionServidor}}/v1/api/productos
 
@@ -46,3 +47,38 @@ Content-Type: application/json
 ###
 
 DELETE {{DireccionServidor}}/v1/api/productos/1
+
+### 400 application/problem+json con los mensajes de validación en errors
+
+POST {{DireccionServidor}}/v1/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "precio": -1,
+  "stock": 0,
+  "stockMinimo": 1
+}
+
+### 400 application/problem+json si el JSON no tiene un precio numérico
+
+POST {{DireccionServidor}}/v1/api/productos
+Content-Type: application/json
+
+{
+  "nombre": "Cuaderno",
+  "precio": "importe inválido",
+  "stock": 0,
+  "stockMinimo": 1
+}
+
+### 404 application/problem+json para un producto inexistente
+
+GET {{DireccionServidor}}/v1/api/productos/{{IdInexistente}}
+
+### 415 application/problem+json para un tipo de contenido no admitido
+
+POST {{DireccionServidor}}/v1/api/productos
+Content-Type: text/plain
+
+Cuaderno
