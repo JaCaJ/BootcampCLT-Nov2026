@@ -24,3 +24,4 @@ coverage/
 # Conexión local de Kubernetes
 Productos-JorgeCardozo/k8s/secret.env
 Productos-JorgeCardozo/k8s/secret.yaml
+Productos-JorgeCardozo/.run/

@@ -1,5 +1,21 @@
 ## Ejecutar la API y PostgreSQL con Docker
 
+Para iniciar de una vez Docker Compose (PostgreSQL y API), Minikube (Seq y API),
+los túneles locales y comprobar los enlaces, ejecutar desde la raíz del repo:
+
+```bash
+./Productos-JorgeCardozo/iniciar-todo.sh
+```
+
+El script necesita Docker Desktop, Minikube, `curl`, `jq` y `tmux`. Puede tardar varios
+minutos la primera vez porque construye y carga la imagen local de la API. Al
+terminar muestra las URLs de Scalar en Docker (`localhost:5162` por defecto),
+Scalar en Minikube (`localhost:9090`) y Seq (`localhost:8081`). Se puede volver
+a ejecutar para actualizar el despliegue. Los túneles `port-forward` quedan
+activos en sesiones de `tmux` llamadas `productos-jc-seq` y
+`productos-jc-api-k8s`; sus logs están en `Productos-JorgeCardozo/.run/`.
+
+
 Para desplegar la API en Minikube con una imagen de Docker Hub, seguir la
 [guía de Kubernetes](Productos-JorgeCardozo/k8s/README.md).
 
