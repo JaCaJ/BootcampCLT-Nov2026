@@ -113,3 +113,19 @@ UPDATE public.productos SET stock_minimo = 30 WHERE id = 1;
 En futuros despliegues con Helm, cada entorno usa su conexión a PostgreSQL.
 El mínimo corresponde a cada producto y viaja en la solicitud, no en una
 variable global del entorno.
+
+## CI/CD con GitHub Actions
+
+El workflow [CI/CD de Productos API](.github/workflows/ci-cd.yml) ejecuta CI en
+cada pull request hacia `master`, en cada push a `master` y al iniciarlo
+manualmente desde **Actions**. Restaura la solución con .NET 10, compila en
+Release, ejecuta `helm lint` y `helm template`, y construye la imagen final
+etiquetada con el SHA del commit.
+
+En `master`, tras una CI exitosa, el trabajo de CD recibe esa misma imagen como
+artefacto. Levanta Minikube y PostgreSQL temporales, instala la API con Helm y
+comprueba que `GET /v1/api/productos` responda `200` con una lista vacía. El
+clúster se elimina al finalizar. El despliegue de prueba genera su propia
+contraseña para PostgreSQL y usa el artefacto de Actions para transferir la
+imagen entre trabajos. Para ver el resultado, abre los trabajos **Compilar y
+validar** y **Desplegar en Minikube temporal** desde **Actions**.

@@ -1,0 +1,124 @@
+name: CI/CD de Productos API
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: productos-ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE_REPOSITORY: productos-api
+  HELM_VERSION: v3.22.1
+
+jobs:
+  ci:
+    name: Compilar y validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restaurar dependencias
+        run: dotnet restore Productos-JorgeCardozo/Productos.slnx
+
+      - name: Compilar en Release
+        run: dotnet build Productos-JorgeCardozo/Productos.slnx --configuration Release --no-restore
+
+      - uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Validar el chart y el script de CD
+        run: |
+          helm lint Productos-JorgeCardozo/helm/productos-api
+          helm template productos-api Productos-JorgeCardozo/helm/productos-api --namespace productos-ci > /dev/null
+          bash -n .github/ci/desplegar-minikube.sh
+
+      - name: Construir la imagen final
+        run: docker build --target final --tag "$IMAGE_REPOSITORY:$GITHUB_SHA" Productos-JorgeCardozo
+
+      - name: Exportar la imagen para CD
+        if: github.ref == 'refs/heads/master'
+        run: docker save --output "$RUNNER_TEMP/productos-api.tar" "$IMAGE_REPOSITORY:$GITHUB_SHA"
+
+      - name: Entregar la imagen a CD
+        if: github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: productos-api-${{ github.sha }}
+          path: ${{ runner.temp }}/productos-api.tar
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  cd:
+    name: Desplegar en Minikube temporal
+    needs: ci
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MINIKUBE_PROFILE: productos-ci
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Descargar la imagen de CI
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: productos-api-${{ github.sha }}
+          path: ${{ runner.temp }}
+
+      - uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Iniciar Minikube
+        env:
+          MINIKUBE_VERSION: v1.39.0
+          MINIKUBE_SHA256: b738496da01be06bbaf80c688f57ce25acd3849fbb518155f3a88e03ef555aa4
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://storage.googleapis.com/minikube/releases/$MINIKUBE_VERSION/minikube-linux-amd64" \
+            --output "$RUNNER_TEMP/minikube"
+          printf '%s  %s\n' "$MINIKUBE_SHA256" "$RUNNER_TEMP/minikube" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/minikube"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/minikube" start --profile "$MINIKUBE_PROFILE" --driver docker \
+            --container-runtime docker --cpus 2 --memory 2600 --keep-context --wait-timeout 4m
+
+      - name: Desplegar y verificar la API
+        id: despliegue
+        run: |
+          bash .github/ci/desplegar-minikube.sh "$MINIKUBE_PROFILE" \
+            "$RUNNER_TEMP/productos-api.tar" "$IMAGE_REPOSITORY:$GITHUB_SHA"
+
+      - name: Mostrar el estado si falla el despliegue
+        if: failure() && steps.despliegue.outcome == 'failure'
+        run: |
+          minikube --profile "$MINIKUBE_PROFILE" kubectl -- --context "$MINIKUBE_PROFILE" \
+            --namespace productos-ci get deployments,pods,services,events || true
+          minikube --profile "$MINIKUBE_PROFILE" kubectl -- --context "$MINIKUBE_PROFILE" \
+            --namespace productos-ci logs deployment/productos-api --tail=75 || true
+
+      - name: Eliminar el clúster temporal
+        if: always()
+        run: |
+          if command -v minikube >/dev/null; then
+            minikube delete --profile "$MINIKUBE_PROFILE"
+          fi
