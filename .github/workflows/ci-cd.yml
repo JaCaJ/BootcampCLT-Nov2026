@@ -111,10 +111,14 @@ jobs:
       - name: Mostrar el estado si falla el despliegue
         if: failure() && steps.despliegue.outcome == 'failure'
         run: |
-          minikube --profile "$MINIKUBE_PROFILE" kubectl -- --context "$MINIKUBE_PROFILE" \
-            --namespace productos-ci get deployments,pods,services,events || true
-          minikube --profile "$MINIKUBE_PROFILE" kubectl -- --context "$MINIKUBE_PROFILE" \
-            --namespace productos-ci logs deployment/productos-api --tail=75 || true
+          k() {
+            minikube --profile "$MINIKUBE_PROFILE" kubectl -- --context "$MINIKUBE_PROFILE" \
+              --namespace productos-ci "$@"
+          }
+          k get deployments,pods,services,events || true
+          k logs deployment/postgres --timestamps || true
+          k logs deployment/productos-api --timestamps || true
+          k logs deployment/productos-api --previous --timestamps || true
 
       - name: Eliminar el clúster temporal
         if: always()

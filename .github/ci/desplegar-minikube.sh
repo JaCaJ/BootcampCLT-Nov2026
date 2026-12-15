@@ -33,6 +33,7 @@ helm upgrade --install productos-api Productos-JorgeCardozo/helm/productos-api \
   --set-string "image.tag=$etiqueta" \
   --set-string image.pullPolicy=Never \
   --set-string configMap.aspnetcoreEnvironment=Production \
+  --set configMap.requireMigrationsOnStartup=true \
   --set-string configMap.seqServerUrl=
 
 k --namespace "$namespace" rollout status deployment/productos-api --timeout=120s

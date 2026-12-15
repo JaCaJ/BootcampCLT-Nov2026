@@ -123,9 +123,11 @@ Release, ejecuta `helm lint` y `helm template`, y construye la imagen final
 etiquetada con el SHA del commit.
 
 En `master`, tras una CI exitosa, el trabajo de CD recibe esa misma imagen como
-artefacto. Levanta Minikube y PostgreSQL temporales, instala la API con Helm y
-comprueba que `GET /v1/api/productos` responda `200` con una lista vacía. El
-clúster se elimina al finalizar. El despliegue de prueba genera su propia
+artefacto. Levanta Minikube y PostgreSQL temporales e instala la API con Helm.
+En CI la API espera a que las migraciones terminen antes de abrir el puerto HTTP.
+Si se agotan los reintentos de la migración, Kubernetes reinicia el contenedor.
+El workflow comprueba que `GET /v1/api/productos` responda `200` con una lista
+vacía y elimina el clúster al finalizar. El despliegue de prueba genera su propia
 contraseña para PostgreSQL y usa el artefacto de Actions para transferir la
 imagen entre trabajos. Para ver el resultado, abre los trabajos **Compilar y
 validar** y **Desplegar en Minikube temporal** desde **Actions**.

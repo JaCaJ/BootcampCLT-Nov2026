@@ -27,6 +27,7 @@ try
     configurador.Services.AgregarInfraestructura(configurador.Configuration);
 
     var aplicacion = configurador.Build();
+    var exigirMigraciones = aplicacion.Configuration.GetValue<bool>("Database:RequireMigrationsOnStartup");
 
     try
     {
@@ -35,10 +36,10 @@ try
         await contexto.Database.CreateExecutionStrategy().ExecuteAsync(
             () => contexto.Database.MigrateAsync());
     }
-    catch (Exception excepcion) when (
-        excepcion is RetryLimitExceededException
-        || excepcion is NpgsqlException errorPostgres
-            && (errorPostgres is not PostgresException || errorPostgres.IsTransient))
+    catch (Exception excepcion) when (!exigirMigraciones
+        && (excepcion is RetryLimitExceededException
+            || excepcion is NpgsqlException errorPostgres
+                && (errorPostgres is not PostgresException || errorPostgres.IsTransient)))
     {
         aplicacion.Logger.LogWarning(excepcion,
             "PostgreSQL no está disponible al iniciar. La API devolverá 503 hasta recuperar la conexión.");

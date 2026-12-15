@@ -9,6 +9,7 @@ metadata:
 data:
   ASPNETCORE_ENVIRONMENT: {{ .Values.configMap.aspnetcoreEnvironment | quote }}
   ASPNETCORE_HTTP_PORTS: {{ .Values.configMap.aspnetcoreHttpPorts | quote }}
+  Database__RequireMigrationsOnStartup: {{ .Values.configMap.requireMigrationsOnStartup | quote }}
   Serilog__MinimumLevel__Default: {{ .Values.configMap.loggingDefault | quote }}
   Serilog__MinimumLevel__Override__Microsoft.AspNetCore: {{ .Values.configMap.loggingMicrosoftAspNetCore | quote }}
   Seq__ServerUrl: {{ .Values.configMap.seqServerUrl | quote }}
